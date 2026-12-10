@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Choques en Nueva York</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bar"><nav class="nav" id="nav" aria-label="Secciones"></nav><div class="subbar" id="subbar"><span title="Clic: ver solo ese tipo. Otro clic en el mismo: ver todos. Shift + clic: sumar o quitar tipos.">Mostrar choques</span></div></div>
+<div class="wrap">
+  <div class="view" id="v-inicio">
+  <div class="hero">
+    <div>
+      <div class="plate"><h1>Choques en Nueva York</h1></div>
+      <p class="lead" id="lead"></p>
+      <div class="chips" id="chips" role="group" aria-label="Filtrar por gravedad"></div>
+      <button type="button" class="load" id="open">Cargar otro CSV de NYC Open Data</button><input type="file" id="file" accept=".csv" hidden>
+      <p class="src" id="src"></p>
+    </div>
+    <div class="dialbox"><svg class="dial" id="dial" viewBox="0 0 460 460" role="group" aria-label="Choques por hora del día en un reloj de 24 horas"></svg><p class="hrt" id="hrt"></p><div class="hrd" id="hrd"></div></div>
+  </div>
+
+  </div>
+  <div class="view" id="v-hora" hidden>
+  <section>
+    <h2>Cuándo se concentran</h2>
+    <p class="sub">Cada casilla es una hora de un día de la semana; mientras más oscura, más choques.</p>
+    <div class="scroll"><div class="heat" id="heat"></div></div>
+    <div class="legend"><span>menos choques</span><i></i><span>más choques</span></div>
+  </section>
+
+  <section>
+    <h2>Gravedad por hora</h2>
+    <p class="sub">Fatal si hay al menos un fallecido; con lesionados si hay al menos un herido y ningún fallecido; sin lesionados en el resto.</p>
+    <div class="scroll"><div class="sh" id="sh"></div></div>
+  </section>
+
+  </div>
+  <div class="view" id="v-dias" hidden>
+  <section class="two">
+    <div><h2>Por día de la semana</h2><p class="sub">Todos los choques.</p><div id="dias"></div></div>
+    <div><h2>Distribución de la gravedad</h2><p class="sub">Sobre todos los registros.</p><div id="grav"></div></div>
+  </section>
+
+  <section>
+    <h2>Estadísticas descriptivas</h2>
+    <p class="sub">Promedio, dispersión y máximo por choque.</p>
+    <div class="scroll" style="max-width:560px"><table class="tbl" id="stats"></table></div>
+  </section>
+
+  </div>
+  <div class="view" id="v-donde" hidden>
+  <section class="two">
+    <div><h2>Por distrito</h2><p class="sub">Registros con distrito conocido.</p><div id="bor"></div></div>
+    <div><h2>Factores más citados</h2><p class="sub">Se omiten los casos sin especificar y los marcados como «no aplica».</p><div id="fac"></div></div>
+  </section>
+
+  </div>
+  <div class="view" id="v-perfiles" hidden>
+  <section>
+    <h2>Dónde ocurren</h2>
+    <p class="sub">Cada punto es un choque. Toca una hora del reloj para ver solo esos choques, y usa los filtros para mostrar u ocultar cada gravedad. Los fatales llevan borde blanco: tócalos para ver el detalle.</p>
+    <div class="chips" id="mlg" role="group" aria-label="Filtrar el mapa por gravedad"></div>
+    <div class="mapgrid">
+      <div class="map" id="map" role="region" aria-label="Mapa de choques en Nueva York"></div>
+      <aside class="mside">
+        <svg class="dial mini" id="mdial" viewBox="-30 -10 520 480" role="group" aria-label="Reloj de 24 horas para filtrar el mapa"></svg>
+        <p class="hrt" id="mtxt"></p>
+        <button class="btn" id="mall" type="button" disabled>Ver todas las horas</button>
+      </aside>
+    </div>
+    <p class="src" id="mapnote"></p>
+  </section>
+
+  <section>
+    <h2>Perfiles/Grupos</h2>
+    <p class="sub">Cuatro grupos sobre hora, día y víctimas, con las variables estandarizadas. Los nombres son una descripción automática de los promedios: conviene revisarlos antes de darlos por buenos.</p>
+    <div id="cl"></div>
+  </section>
+
+  </div>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlgt"></dialog>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
