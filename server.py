@@ -17,6 +17,8 @@ COLUMNAS = ("collision_id, crash_date, crash_time, borough, number_of_persons_in
 # Tablas que ya existen en Workbench y se ofrecen como conjuntos (separadas por coma en .env)
 BASE = [t.strip() for t in os.getenv("DB_TABLES", f"{TABLA},choques_nyc").split(",") if re.fullmatch(r"\w+", t.strip())]
 
+SOLO_LECTURA = os.getenv("SOLO_LECTURA") == "1"  # en el sitio publicado: no se sube ni se borra nada
+
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 200 * 1024 * 1024
 
@@ -123,6 +125,8 @@ def conjuntos():
 @app.delete("/api/conjuntos/<tabla>")
 def borrar(tabla):
     """Solo se pueden borrar los CSV subidos desde la web; las tablas originales de Workbench nunca."""
+    if SOLO_LECTURA:
+        return jsonify(error="Borrar datos está desactivado en este sitio"), 403
     con = None
     try:
         con = conectar()
@@ -159,6 +163,8 @@ def texto(r, k):
 
 @app.post("/api/importar")
 def importar():
+    if SOLO_LECTURA:
+        return jsonify(error="Subir datos está desactivado en este sitio"), 403
     f = request.files.get("archivo")
     if not f:
         return jsonify(error="Falta el archivo"), 400
@@ -235,13 +241,17 @@ def importar():
 @app.get("/api/choques")
 def choques():
     limite = min(int(request.args.get("limit", 25000)), 100000)
-    tabla = request.args.get("tabla") or TABLA
+    pedida = request.args.get("tabla")
+    tabla = pedida or TABLA
     con = None
     try:
         con = conectar()
         with con.cursor() as cur:
-            if tabla != TABLA and tabla not in {c["id"] for c in conjuntos_db(cur)}:
-                return jsonify(error="Conjunto desconocido"), 404
+            lista = conjuntos_db(cur)
+            if tabla not in {c["id"] for c in lista}:
+                if pedida or not lista:
+                    return jsonify(error="Conjunto desconocido"), 404
+                tabla = lista[-1]["id"]  # la tabla por defecto no existe: usar la más reciente
             cur.execute("SELECT LOWER(column_name) FROM information_schema.columns "
                         "WHERE table_schema = DATABASE() AND table_name = %s", (tabla,))
             cols = {c[0] for c in cur.fetchall()}
